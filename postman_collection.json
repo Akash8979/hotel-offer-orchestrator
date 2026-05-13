@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "Hotel Offer Orchestrator",
+    "description": "Tests for the Hotel Offer Orchestrator API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Hotels API",
+      "item": [
+        {
+          "name": "Get hotels by city (delhi)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"],
+              "query": [{ "key": "city", "value": "delhi" }]
+            },
+            "description": "Returns deduplicated best-priced hotels for Delhi. Supplier A and B both have overlapping hotels (Holtin, Grand Palace). Supplier B wins on Holtin (5340 vs 6000) and Grand Palace (8200 vs 8500)."
+          }
+        },
+        {
+          "name": "Get hotels by city (mumbai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=mumbai",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"],
+              "query": [{ "key": "city", "value": "mumbai" }]
+            }
+          }
+        },
+        {
+          "name": "Get hotels with price filter (5000–8000)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5000&maxPrice=8000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"],
+              "query": [
+                { "key": "city", "value": "delhi" },
+                { "key": "minPrice", "value": "5000" },
+                { "key": "maxPrice", "value": "8000" }
+              ]
+            },
+            "description": "Returns only hotels priced between 5000 and 8000. Filtering is done via Redis ZRANGEBYSCORE."
+          }
+        },
+        {
+          "name": "Get hotels with only minPrice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=8000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"],
+              "query": [
+                { "key": "city", "value": "delhi" },
+                { "key": "minPrice", "value": "8000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "City with no results (unknown city)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=atlantis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"],
+              "query": [{ "key": "city", "value": "atlantis" }]
+            },
+            "description": "Returns an empty array since no supplier has hotels for this city."
+          }
+        },
+        {
+          "name": "Missing city parameter (400 error)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hotels"]
+            },
+            "description": "Should return HTTP 400 with an error message."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mock Supplier APIs",
+      "item": [
+        {
+          "name": "Supplier A — all hotels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/supplierA/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["supplierA", "hotels"]
+            }
+          }
+        },
+        {
+          "name": "Supplier B — all hotels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/supplierB/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["supplierB", "hotels"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health — all services up",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Returns status of Supplier A, Supplier B, and Redis. HTTP 200 if all healthy, 207 if any are degraded."
+          }
+        }
+      ]
+    }
+  ]
+}
